@@ -3,7 +3,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { Navigate, Link } from 'react-router-dom';
 import { BlogPost } from '../types';
 import { motion } from 'motion/react';
-import { Plus, Edit2, Trash2, ExternalLink } from 'lucide-react';
+import { Plus, Edit2, Trash2, ExternalLink, Loader2 } from 'lucide-react';
 import { useI18n } from '../contexts/I18nContext';
 import { fetchPosts, deletePost } from '../utils/api';
 import { useSeo } from '../hooks/useSeo';
@@ -18,6 +18,7 @@ export default function Admin() {
   const { t } = useI18n();
 
   const [postToDelete, setPostToDelete] = useState<string | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   useSeo({
     title: 'Painel Administrativo | Humberto Jezus',
@@ -46,12 +47,15 @@ export default function Admin() {
   }, [isAdmin, loadPosts]);
 
   const handleDelete = async (id: string) => {
+    setIsDeleting(true);
     try {
       await deletePost(id);
       setPosts((prev) => prev.filter((p) => p.id !== id));
       setPostToDelete(null);
     } catch (err) {
       console.error('Error deleting post:', err);
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -181,15 +185,18 @@ export default function Admin() {
             <div className="flex justify-end gap-3">
               <button
                 onClick={() => setPostToDelete(null)}
-                className="px-5 py-2.5 text-sm font-bold text-[#404040] hover:bg-gray-100 rounded-lg transition-colors cursor-pointer"
+                disabled={isDeleting}
+                className="px-5 py-2.5 text-sm font-bold text-[#404040] hover:bg-gray-100 rounded-lg transition-colors cursor-pointer disabled:opacity-50"
               >
                 {t('adminEditor.cancel')}
               </button>
               <button
                 onClick={() => handleDelete(postToDelete)}
-                className="px-5 py-2.5 text-sm font-bold text-white bg-red-600 hover:bg-red-700 rounded-lg transition-colors shadow-sm cursor-pointer"
+                disabled={isDeleting}
+                className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-bold text-white bg-red-600 hover:bg-red-700 rounded-lg transition-colors shadow-sm cursor-pointer disabled:opacity-70"
               >
-                {t('admin.delete')}
+                {isDeleting && <Loader2 className="w-4 h-4 animate-spin" />}
+                {isDeleting ? 'Excluindo...' : t('admin.delete')}
               </button>
             </div>
           </motion.div>
