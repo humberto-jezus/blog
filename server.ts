@@ -1037,7 +1037,18 @@ ${JSON.stringify(fields)}`;
     const indexHtmlPath = path.join(distPath, 'index.html');
     const baseIndexHtml = fs.existsSync(indexHtmlPath) ? fs.readFileSync(indexHtmlPath, 'utf8') : '';
 
-    app.use(express.static(distPath, { index: false }));
+    app.use(
+      express.static(distPath, {
+        index: false,
+        setHeaders: (res, filePath) => {
+          if (filePath.includes(`${path.sep}assets${path.sep}`)) {
+            res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+          } else if (filePath.includes(`${path.sep}badges${path.sep}`) || filePath.includes(`${path.sep}images${path.sep}`)) {
+            res.setHeader('Cache-Control', 'public, max-age=604800');
+          }
+        },
+      })
+    );
 
     app.get('*', (req, res) => {
       if (!baseIndexHtml) {
