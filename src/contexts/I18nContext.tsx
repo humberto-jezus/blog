@@ -14,7 +14,9 @@ const I18nContext = createContext<I18nContextType | undefined>(undefined);
 export const I18nProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [language, setLanguage] = useState<Language>(() => {
     const saved = localStorage.getItem('language');
-    return (saved === 'pt' || saved === 'en') ? saved : 'pt';
+    if (saved === 'pt' || saved === 'en') return saved;
+    const browserLang = (navigator.language || (navigator.languages && navigator.languages[0]) || 'en').toLowerCase();
+    return browserLang.startsWith('pt') ? 'pt' : 'en';
   });
 
   useEffect(() => {

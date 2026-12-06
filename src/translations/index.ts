@@ -34,7 +34,7 @@ export const translations = {
     },
     about: {
       title: 'Sobre Mim',
-      subtitle: 'Enterprise Cloud Architect & Microsoft Certified Trainer (MCT). Especialista em migrações, segurança e governança no ecossistema Microsoft.',
+      subtitle: 'Cloud Architect & Microsoft Certified Trainer (MCT). Especialista em migrações, segurança e governança no ecossistema Microsoft.',
       p1: 'Sou um Arquiteto de Nuvem especializado em Microsoft Azure, com forte experiência em migrações de infraestrutura a partir de ambientes AWS, GCP, OCI e On-premises.',
       p2: 'Trabalho extensivamente com o <strong>Cloud Adoption Framework (CAF)</strong> e o <strong>Azure Well-Architected Framework</strong> da Microsoft para projetar e implementar soluções corporativas com foco em segurança, gerenciamento de identidade (IAM) e governança.',
       p3: 'Meu foco é entender as necessidades de negócios e traduzi-las em arquiteturas práticas e escaláveis. Gosto de assumir a responsabilidade por projetos complexos, orientar equipes técnicas e resolver problemas desafiadores, sempre equilibrando segurança, desempenho e otimização de custos (FinOps).',
@@ -176,7 +176,7 @@ export const translations = {
     },
     about: {
       title: 'About Me',
-      subtitle: 'Enterprise Cloud Architect & Microsoft Certified Trainer (MCT). Specialist in migrations, security, and governance in the Microsoft ecosystem.',
+      subtitle: 'Cloud Architect & Microsoft Certified Trainer (MCT). Specialist in migrations, security, and governance in the Microsoft ecosystem.',
       p1: 'I am a Cloud Architect specializing in Microsoft Azure, with strong experience in infrastructure migrations from AWS, GCP, OCI, and On-premises environments.',
       p2: 'I work extensively with Microsoft\'s <strong>Cloud Adoption Framework (CAF)</strong> and <strong>Azure Well-Architected Framework</strong> to design and implement enterprise solutions focusing on security, identity management (IAM), and governance.',
       p3: 'My focus is understanding business needs and translating them into practical, scalable architectures. I enjoy taking ownership of complex projects, mentoring technical teams, and solving challenging problems, always balancing security, performance, and cost optimization (FinOps).',

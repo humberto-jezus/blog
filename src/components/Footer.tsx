@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useI18n } from '../contexts/I18nContext';
 
 export default function Footer() {
-  const { t } = useI18n();
+  const { t, language, setLanguage } = useI18n();
 
   return (
     <footer className="bg-[#f2f2f2] py-14 mt-auto relative z-10 font-sans border-t border-gray-200">
@@ -56,7 +56,9 @@ export default function Footer() {
             </h3>
             <div className="flex gap-3">
               <a
-                href="#"
+                href="https://github.com/humberto-jezus/"
+                target="_blank"
+                rel="noopener noreferrer"
                 className="inline-flex items-center justify-center p-2.5 rounded-lg bg-white border border-gray-200 text-[#404040] hover:text-[#0067b8] hover:border-[#0067b8] transition-colors shadow-xs"
               >
                 <Github className="h-5 w-5" />
@@ -79,7 +81,28 @@ export default function Footer() {
           <p className="text-sm font-medium text-[#505050]">
             &copy; {new Date().getFullYear()} Humberto Jezus. {t('footer.rights')}
           </p>
-          <div className="flex gap-6 text-sm font-semibold text-[#505050]">
+          <div className="flex flex-wrap items-center gap-6 text-sm font-semibold text-[#505050]">
+            <div className="inline-flex items-center gap-1.5" role="group" aria-label="Language">
+              <button
+                type="button"
+                onClick={() => setLanguage('pt')}
+                className={`cursor-pointer transition-colors ${
+                  language === 'pt' ? 'text-[#0067b8] font-bold underline underline-offset-4' : 'text-[#505050] hover:text-[#1a1a1a]'
+                }`}
+              >
+                PT
+              </button>
+              <span className="text-gray-400">|</span>
+              <button
+                type="button"
+                onClick={() => setLanguage('en')}
+                className={`cursor-pointer transition-colors ${
+                  language === 'en' ? 'text-[#0067b8] font-bold underline underline-offset-4' : 'text-[#505050] hover:text-[#1a1a1a]'
+                }`}
+              >
+                EN
+              </button>
+            </div>
             <a href="#" className="hover:text-[#0067b8] hover:underline transition-colors">
               {t('footer.privacy')}
             </a>

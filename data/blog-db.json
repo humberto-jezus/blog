@@ -1,80 +1,34 @@
 {
   "posts": [
     {
-      "id": "1",
-      "title": "Modernizando Infraestrutura com Azure Bicep",
-      "excerpt": "Saiba como usar o Azure Bicep para definir e implantar sua infraestrutura de nuvem como código com facilidade e precisão.",
-      "content": "<p>O Azure Bicep é uma linguagem específica de domínio (DSL) para implantar recursos do Azure de forma declarativa. Ele visa simplificar a experiência de criação, fornecendo uma sintaxe mais limpa, melhor modularidade e gerenciamento automático de dependências.</p><h2>Por que adotar Bicep?</h2><ul><li><strong>Sintaxe limpa e concisa</strong> em comparação aos templates ARM em JSON.</li><li><strong>Modularidade nativa</strong> para reutilizar padrões corporativos de segurança e rede.</li><li><strong>Validação imediata</strong> com suporte completo no VS Code e pipelines Azure DevOps / GitHub Actions.</li></ul>",
-      "category": "DevOps",
-      "imageUrl": "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&q=80&w=1000",
-      "date": "2024-03-15",
-      "readTime": "8 min de leitura",
+      "id": "aca-azure-files-finops-pt",
+      "title": "Arquitetura Serverless no Azure: Container Apps, Azure Files (SMB) e Managed TLS com Custo Próximo a Zero",
+      "excerpt": "Tutorial passo a passo baseado na documentação oficial da Microsoft para implantar aplicações conteinerizadas em produção no Azure Container Apps com persistência em Azure Files, domínio customizado e CI/CD.",
+      "content": "<p>Em projetos modernos de nuvem, um Arquiteto de Soluções precisa equilibrar <strong>resiliência, segurança e eficiência financeira (FinOps)</strong>. Neste tutorial prático, baseado na documentação oficial do Microsoft Learn, você vai aprender como colocar uma aplicação conteinerizada em produção utilizando <strong>Azure Container Apps (ACA)</strong> no perfil <em>Consumption</em>, com persistência de dados desacoplada via <strong>Azure Files (SMB 3.0)</strong>, certificado TLS gerenciado gratuito e entrega contínua via <strong>GitHub Actions</strong>.</p><h2>1. Visão Geral da Arquitetura</h2><p>A arquitetura foi desenhada seguindo o padrão do <strong>Azure Architecture Center</strong>, isolando computação efêmera da camada de estado persistente:</p><p><img src=\"/images/azure-blog-architecture.png\" alt=\"Arquitetura Azure Container Apps com Azure Files e GitHub Actions\" /></p><ul><li><strong>Compute (ACA Consumption):</strong> Executa o container sob usuário <code>non-root</code> com escala automática (0 a 10 réplicas) e cota gratuita mensal de 180.000 vCPU-segundos e 360.000 GiB-segundos.</li><li><strong>Persistência (Azure Files SMB 3.0):</strong> Montagem de volume em <code>/app/data</code> para garantir que nenhum dado seja perdido durante reinicializações ou novos deploys.</li><li><strong>Rede &amp; TLS:</strong> Ingress externo HTTPS (porta 443) com <em>Managed Certificates</em> emitidos e renovados automaticamente pela Microsoft.</li><li><strong>CI/CD &amp; Identidade:</strong> GitHub Actions autenticando via Service Principal no Microsoft Entra ID com escopo restrito ao Resource Group (Princípio do Menor Privilégio).</li></ul><h2>2. Passo a Passo: Configurando Persistência com Azure Files</h2><p>Conforme a documentação oficial da Microsoft (<em>Use storage mounts in Azure Container Apps</em>), o Azure Container Apps não monta volumes diretamente no Azure Blob Storage, sendo obrigatório o uso do <strong>Azure Files</strong> via protocolo SMB ou NFS.</p><h3>Passo 1: Provisionar a Storage Account e o File Share</h3><pre><code>az storage account create \\\n  --name sttechblog \\\n  --resource-group rg-blog-humberto-prod-eus2 \\\n  --location eastus2 \\\n  --sku Standard_LRS\n\naz storage share create \\\n  --name blogdata \\\n  --account-name sttechblog</code></pre><h3>Passo 2: Registrar o Storage no Container Apps Environment</h3><p>Antes de montar o volume no container, é obrigatório vincular o compartilhamento de arquivos no nível do <strong>Container Apps Environment (CAE)</strong>:</p><pre><code>az containerapp env storage set \\\n  --name cae-blog-prod-eus2 \\\n  --resource-group rg-blog-humberto-prod-eus2 \\\n  --storage-name blog-storage \\\n  --storage-type AzureFile \\\n  --azure-file-account-name sttechblog \\\n  --azure-file-account-key &lt;STORAGE_KEY&gt; \\\n  --azure-file-share-name blogdata \\\n  --access-mode ReadWrite</code></pre><p><strong>Dica de Arquitetura (AZ-305):</strong> A montagem SMB no Linux utiliza criptografia em trânsito AES-256 (SMB 3.0) trafegando pelo backbone privado da Microsoft. Caso utilize Managed Identity para SMB sem chave, é necessário configurar Microsoft Entra Kerberos na Storage Account.</p><h3>Passo 3: Montar o Volume no Container App</h3><p>No painel do Container App (ou via YAML/Bicep), conecte o volume <code>blog-storage</code> ao caminho interno <code>/app/data</code>.</p><h2>3. Domínio Customizado e Managed Certificates</h2><p>Segundo a documentação <em>Custom domain names and free managed certificates in Azure Container Apps</em>, você pode vincular domínios Apex e subdomínios (<code>www</code>) sem custo adicional:</p><ol><li>Habilite o <strong>Ingress externo</strong> na porta da aplicação.</li><li>Adicione o registro <code>TXT (asuid)</code> para validação de posse e o <code>CNAME</code> ou <code>A-Record</code> no seu provedor DNS.</li><li>Selecione <strong>Managed certificate</strong> para que o Azure emita e renove o certificado TLS automaticamente via DigiCert.</li></ol><h2>4. Mapeamento para Certificações Microsoft</h2><table><thead><tr><th>Exame</th><th>Domínio / Peso</th><th>Competência Prática Coberta</th></tr></thead><tbody><tr><td><strong>AZ-104</strong></td><td>Implement and manage storage (15–20%)</td><td>Criação de Storage Account LRS, File Share SMB e chaves de acesso.</td></tr><tr><td><strong>AZ-104</strong></td><td>Deploy and manage compute resources (20–25%)</td><td>Configuração de Container Apps, Ingress HTTPS e revisões.</td></tr><tr><td><strong>AZ-305</strong></td><td>Design infrastructure solutions (25–30%)</td><td>Escolha Serverless (ACA vs App Service) e desacoplamento de estado.</td></tr><tr><td><strong>AZ-400</strong></td><td>Implement CI/CD pipelines (20–25%)</td><td>Automação com GitHub Actions e Service Principal com escopo PoLP.</td></tr></tbody></table><h2>5. Referências Oficiais</h2><ul><li><a href=\"https://learn.microsoft.com/azure/container-apps/storage-mounts\" target=\"_blank\" rel=\"noopener noreferrer\">Microsoft Learn: Use storage mounts in Azure Container Apps</a></li><li><a href=\"https://learn.microsoft.com/azure/container-apps/custom-domains-managed-certificates\" target=\"_blank\" rel=\"noopener noreferrer\">Microsoft Learn: Custom domain names and free managed certificates</a></li></ul>",
+      "category": "Cloud Architecture & FinOps",
+      "imageUrl": "/images/azure-blog-architecture.png",
+      "date": "2026-12-06",
+      "readTime": "7 min de leitura",
       "author": "Humberto Jezus",
       "authorUid": "admin-humberto",
       "language": "pt",
-      "createdAt": "2024-03-15T10:00:00.000Z",
-      "updatedAt": "2024-03-15T10:00:00.000Z"
+      "createdAt": "2026-12-06T12:00:00.000Z",
+      "updatedAt": "2026-12-06T12:00:00.000Z"
     },
     {
-      "id": "2",
-      "title": "Azure AI Services: Um Mergulho Profundo",
-      "excerpt": "Explore os últimos avanços nos Serviços de IA do Azure e como eles podem transformar seus aplicativos com recursos inteligentes.",
-      "content": "<p>O Microsoft Azure oferece um conjunto abrangente de serviços de IA que permitem aos desenvolvedores criar aplicativos inteligentes com segurança corporativa, governança de dados e alta escalabilidade.</p><h2>Principais cenários corporativos</h2><ul><li><strong>Visão e Document Intelligence</strong> para automação de documentos e faturas.</li><li><strong>Azure OpenAI e AI Foundry</strong> integrados com Private Endpoints e Entra ID.</li><li><strong>Observabilidade e FinOps</strong> para controlar consumo e latência em produção.</li></ul>",
-      "category": "AI & Machine Learning",
-      "imageUrl": "https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&q=80&w=1000",
-      "date": "2024-03-10",
-      "readTime": "12 min de leitura",
-      "author": "Humberto Jezus",
-      "authorUid": "admin-humberto",
-      "language": "pt",
-      "createdAt": "2024-03-10T10:00:00.000Z",
-      "updatedAt": "2024-03-10T10:00:00.000Z"
-    },
-    {
-      "id": "3",
-      "title": "Modernizing Infrastructure with Azure Bicep",
-      "excerpt": "Learn how to use Azure Bicep to define and deploy your cloud infrastructure as code with ease and precision.",
-      "content": "<p>Azure Bicep is a Domain Specific Language (DSL) for deploying Azure resources declaratively. It aims to simplify the authoring experience by providing a cleaner syntax, better modularity, and automatic dependency management.</p><h2>Why Adopt Bicep?</h2><ul><li><strong>Clean and concise syntax</strong> compared to JSON ARM templates.</li><li><strong>Native modularity</strong> to reuse enterprise security and networking patterns.</li><li><strong>Immediate validation</strong> with full support in VS Code and Azure DevOps / GitHub Actions pipelines.</li></ul>",
-      "category": "DevOps",
-      "imageUrl": "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&q=80&w=1000",
-      "date": "2024-03-15",
-      "readTime": "8 min read",
+      "id": "aca-azure-files-finops-en",
+      "title": "Serverless Architecture on Azure: Container Apps, Azure Files (SMB), and Managed TLS at Near-Zero Cost",
+      "excerpt": "Step-by-step tutorial based on official Microsoft documentation to deploy containerized applications in production on Azure Container Apps with persistent Azure Files storage, custom domain, and CI/CD.",
+      "content": "<p>In modern cloud projects, a Solutions Architect must balance <strong>resilience, security, and financial efficiency (FinOps)</strong>. In this hands-on tutorial, based on official Microsoft Learn documentation, you will learn how to run a containerized application in production using <strong>Azure Container Apps (ACA)</strong> on the <em>Consumption</em> profile, with decoupled persistent storage via <strong>Azure Files (SMB 3.0)</strong>, free managed TLS certificates, and continuous delivery via <strong>GitHub Actions</strong>.</p><h2>1. Architecture Overview</h2><p>The architecture follows the <strong>Azure Architecture Center</strong> pattern, isolating ephemeral compute from the persistent state layer:</p><p><img src=\"/images/azure-blog-architecture.png\" alt=\"Azure Container Apps Architecture with Azure Files and GitHub Actions\" /></p><ul><li><strong>Compute (ACA Consumption):</strong> Runs the container as a <code>non-root</code> user with auto-scaling (0 to 10 replicas) and a monthly free grant of 180,000 vCPU-seconds and 360,000 GiB-seconds.</li><li><strong>Persistence (Azure Files SMB 3.0):</strong> Volume mounted at <code>/app/data</code> to ensure zero data loss across restarts or new deployments.</li><li><strong>Networking &amp; TLS:</strong> External HTTPS Ingress (port 443) with <em>Managed Certificates</em> automatically issued and renewed by Microsoft.</li><li><strong>CI/CD &amp; Identity:</strong> GitHub Actions authenticating via a Microsoft Entra ID Service Principal scoped strictly to the Resource Group (Principle of Least Privilege).</li></ul><h2>2. Step-by-Step: Configuring Persistence with Azure Files</h2><p>According to official Microsoft documentation (<em>Use storage mounts in Azure Container Apps</em>), Azure Container Apps does not mount volumes directly to Azure Blob Storage; you must use <strong>Azure Files</strong> via SMB or NFS.</p><h3>Step 1: Provision the Storage Account and File Share</h3><pre><code>az storage account create \\\n  --name sttechblog \\\n  --resource-group rg-blog-humberto-prod-eus2 \\\n  --location eastus2 \\\n  --sku Standard_LRS\n\naz storage share create \\\n  --name blogdata \\\n  --account-name sttechblog</code></pre><h3>Step 2: Register the Storage in the Container Apps Environment</h3><p>Before mounting the volume in the container, you must link the file share at the <strong>Container Apps Environment (CAE)</strong> level:</p><pre><code>az containerapp env storage set \\\n  --name cae-blog-prod-eus2 \\\n  --resource-group rg-blog-humberto-prod-eus2 \\\n  --storage-name blog-storage \\\n  --storage-type AzureFile \\\n  --azure-file-account-name sttechblog \\\n  --azure-file-account-key &lt;STORAGE_KEY&gt; \\\n  --azure-file-share-name blogdata \\\n  --access-mode ReadWrite</code></pre><p><strong>Architecture Tip (AZ-305):</strong> SMB mounting on Linux uses AES-256 encryption in transit (SMB 3.0) over the private Microsoft backbone. If you use Managed Identity for SMB without keys, Microsoft Entra Kerberos must be configured on the Storage Account.</p><h3>Step 3: Mount the Volume in the Container App</h3><p>In the Container App blade (or via YAML/Bicep), bind the <code>blog-storage</code> volume to the internal path <code>/app/data</code>.</p><h2>3. Custom Domain and Managed Certificates</h2><p>Per the <em>Custom domain names and free managed certificates in Azure Container Apps</em> documentation, you can bind Apex and <code>www</code> domains at no extra cost:</p><ol><li>Enable <strong>External Ingress</strong> on your application port.</li><li>Add the <code>TXT (asuid)</code> ownership validation record and the <code>CNAME</code> or <code>A-Record</code> in your DNS provider.</li><li>Select <strong>Managed certificate</strong> so Azure automatically issues and renews the TLS certificate via DigiCert.</li></ol><h2>4. Microsoft Certification Exam Mapping</h2><table><thead><tr><th>Exam</th><th>Domain / Weight</th><th>Practical Skill Covered</th></tr></thead><tbody><tr><td><strong>AZ-104</strong></td><td>Implement and manage storage (15–20%)</td><td>Creating an LRS Storage Account, SMB File Share, and access keys.</td></tr><tr><td><strong>AZ-104</strong></td><td>Deploy and manage compute resources (20–25%)</td><td>Configuring Container Apps, HTTPS Ingress, and revisions.</td></tr><tr><td><strong>AZ-305</strong></td><td>Design infrastructure solutions (25–30%)</td><td>Serverless compute selection (ACA vs App Service) and state decoupling.</td></tr><tr><td><strong>AZ-400</strong></td><td>Implement CI/CD pipelines (20–25%)</td><td>GitHub Actions automation with a PoLP-scoped Service Principal.</td></tr></tbody></table><h2>5. Official References</h2><ul><li><a href=\"https://learn.microsoft.com/azure/container-apps/storage-mounts\" target=\"_blank\" rel=\"noopener noreferrer\">Microsoft Learn: Use storage mounts in Azure Container Apps</a></li><li><a href=\"https://learn.microsoft.com/azure/container-apps/custom-domains-managed-certificates\" target=\"_blank\" rel=\"noopener noreferrer\">Microsoft Learn: Custom domain names and free managed certificates</a></li></ul>",
+      "category": "Cloud Architecture & FinOps",
+      "imageUrl": "/images/azure-blog-architecture.png",
+      "date": "2026-12-06",
+      "readTime": "7 min read",
       "author": "Humberto Jezus",
       "authorUid": "admin-humberto",
       "language": "en",
-      "createdAt": "2024-03-15T10:00:00.000Z",
-      "updatedAt": "2024-03-15T10:00:00.000Z"
-    },
-    {
-      "id": "4",
-      "title": "Azure AI Services: A Deep Dive",
-      "excerpt": "Explore the latest advancements in Azure AI Services and how they can transform your applications with intelligent features.",
-      "content": "<p>Microsoft Azure offers a comprehensive suite of AI services that allow developers to build intelligent applications with enterprise security, data governance, and high scalability.</p><h2>Key Enterprise Scenarios</h2><ul><li><strong>Vision and Document Intelligence</strong> for automating document and invoice workflows.</li><li><strong>Azure OpenAI and AI Foundry</strong> integrated with Private Endpoints and Entra ID.</li><li><strong>Observability and FinOps</strong> to manage token consumption and latency in production.</li></ul>",
-      "category": "AI & Machine Learning",
-      "imageUrl": "https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&q=80&w=1000",
-      "date": "2024-03-10",
-      "readTime": "12 min read",
-      "author": "Humberto Jezus",
-      "authorUid": "admin-humberto",
-      "language": "en",
-      "createdAt": "2024-03-10T10:00:00.000Z",
-      "updatedAt": "2024-03-10T10:00:00.000Z"
+      "createdAt": "2026-12-06T12:00:00.000Z",
+      "updatedAt": "2026-12-06T12:00:00.000Z"
     }
-  ],
-  "pages": {
-    "home": {
-      "id": "home",
-      "title": "Humberto Jezus",
-      "content": "<p>Arquiteto de Soluções Cloud. Compartilhando experiências reais, tutoriais práticos e a jornada no Microsoft Azure.</p>",
-      "isSystem": true,
-      "updatedAt": "2024-03-15T10:00:00.000Z"
-    },
-    "about": {
-      "id": "about",
-      "title": "Sobre Mim",
-      "content": "<p>Este blog é dedicado a compartilhar conhecimento sobre Microsoft Azure, ajudando profissionais a navegarem no complexo mundo da computação em nuvem.</p>",
-      "isSystem": true,
-      "updatedAt": "2024-03-15T10:00:00.000Z"
-    }
-  }
+  ]
 }

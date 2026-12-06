@@ -143,41 +143,6 @@ export default function Header() {
         </div>
 
         <div className="flex items-center gap-3">
-          <div
-            className="inline-flex items-center rounded-lg bg-gray-100 p-1 border border-gray-200"
-            role="group"
-            aria-label="Selecionar idioma / Select language"
-          >
-            <button
-              type="button"
-              onClick={() => setLanguage('pt')}
-              aria-pressed={language === 'pt'}
-              title="Português (Brasil)"
-              className={`flex items-center gap-2 px-3 py-2 rounded-md text-sm font-bold transition-all cursor-pointer ${
-                language === 'pt'
-                  ? 'bg-white text-[#0067b8] shadow-sm ring-1 ring-gray-200'
-                  : 'text-[#404040] hover:text-[#1a1a1a]'
-              }`}
-            >
-              <BrazilFlag className="w-5 h-3.5" />
-              <span>PT</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setLanguage('en')}
-              aria-pressed={language === 'en'}
-              title="English (US)"
-              className={`flex items-center gap-2 px-3 py-2 rounded-md text-sm font-bold transition-all cursor-pointer ${
-                language === 'en'
-                  ? 'bg-white text-[#0067b8] shadow-sm ring-1 ring-gray-200'
-                  : 'text-[#404040] hover:text-[#1a1a1a]'
-              }`}
-            >
-              <USFlag className="w-5 h-3.5" />
-              <span>EN</span>
-            </button>
-          </div>
-
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
