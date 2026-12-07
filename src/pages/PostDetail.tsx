@@ -283,13 +283,6 @@ export default function PostDetail() {
           {t('postDetail.articles')}
         </Link>
 
-        {isTranslating && (
-          <div className="mb-6 flex items-center gap-3 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm sm:text-base font-semibold text-[#0067b8]">
-            <Loader2 className="h-5 w-5 animate-spin shrink-0" />
-            <span>{t('postDetail.translating')}</span>
-          </div>
-        )}
-
         {translationError && !isTranslating && (
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm sm:text-base font-semibold text-amber-900">
             <span>{translationError}</span>
@@ -377,11 +370,7 @@ export default function PostDetail() {
       </div>
 
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div
-          className={`transition-opacity duration-200 ${
-            isTranslating ? 'opacity-60' : 'opacity-100'
-          }`}
-        >
+        <div>
           <ArticleContent content={displayedContent} />
         </div>
       </div>
