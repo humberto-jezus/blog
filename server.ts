@@ -408,6 +408,7 @@ async function startServer() {
 
   // ==================== POSTS API ====================
   app.get('/api/posts', (req, res) => {
+    res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
     const lang = req.query.language;
     let list = [...blogDb.posts];
     if (lang === 'pt' || lang === 'en') {
@@ -418,6 +419,7 @@ async function startServer() {
   });
 
   app.get('/api/posts/:id', (req, res) => {
+    res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
     const post = blogDb.posts.find((p) => p.id === req.params.id);
     if (!post) {
       return res.status(404).json({ error: 'Artigo não encontrado.' });
@@ -538,6 +540,7 @@ async function startServer() {
 
   // ==================== PAGES API ====================
   app.get('/api/pages', (_req, res) => {
+    res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
     const pages = Object.values(blogDb.pages).map((p) => ({
       ...p,
       isSystem: p.id === 'home' || p.id === 'about',
@@ -546,6 +549,7 @@ async function startServer() {
   });
 
   app.get('/api/pages/:id', (req, res) => {
+    res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
     const page = blogDb.pages[req.params.id];
     if (!page) {
       return res.status(404).json({ error: 'Página não encontrada.' });
