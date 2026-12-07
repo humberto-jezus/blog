@@ -43,7 +43,7 @@ export default function About() {
           : t('about.subtitle'));
 
   useSeo({
-    title: `${heroTitle} | Humberto Jezus – Enterprise Cloud Architect & MCT`,
+    title: `${heroTitle} | Humberto Jezus – Cloud Infrastructure Architect & MCT`,
     description: heroSubtitle,
   });
 
