@@ -34,7 +34,7 @@ export const translations = {
     },
     about: {
       title: 'Sobre Mim',
-      subtitle: 'Cloud Infrastructure Architect | Microsoft Azure • Terraform • FinOps | Entra ID (IAM) & M365 Governance | AZ-305 • AZ-104 • AZ-700 • AI-102 • MCT',
+      subtitle: 'Cloud Infrastructure Architect e Microsoft Certified Trainer (MCT), especialista em Microsoft Azure, infraestrutura como código com Terraform, otimização de custos (FinOps), segurança de identidade com Microsoft Entra ID (IAM) e governança de Microsoft 365, certificado em AZ-305, AZ-104, AZ-700 e AI-102.',
       p1: 'Sou um Cloud Infrastructure Architect, Administrador e Microsoft Certified Trainer (MCT) com foco em Microsoft Azure, Administração de Microsoft 365, Segurança de Identidade (Entra ID) e Governança em Nuvem. Atuo conectando requisitos de negócio à execução técnica, com forte experiência em discovery arquitetural, assessment de infraestrutura e administração (fases de Run e Governance).',
       p2: 'Especialista em projetar e administrar ambientes híbridos e PaaS seguros (Azure App Services, Azure SQL Managed Instance, Virtual Machines, Backup e Disaster Recovery), mapeando dependências com PowerShell, implementando princípios de <strong>Zero Trust</strong> e garantindo otimização de custos como <strong>FinOps Certified Practitioner</strong>.',
       p3: 'Possuo ampla experiência em controle de identidade e acesso no Microsoft Entra ID (Enterprise Applications, App Registrations/SSO, PIM, Conditional Access, MFA e RBAC) e administração de tenants Microsoft 365 (automação PowerShell, licenciamento e governança para Microsoft 365 Copilot), liderando estratégias de infraestrutura alinhadas à confiabilidade, segurança e conformidade.',
@@ -176,7 +176,7 @@ export const translations = {
     },
     about: {
       title: 'About Me',
-      subtitle: 'Cloud Infrastructure Architect | Microsoft Azure • Terraform • FinOps | Entra ID (IAM) & M365 Governance | AZ-305 • AZ-104 • AZ-700 • AI-102 • MCT',
+      subtitle: 'Cloud Infrastructure Architect and Microsoft Certified Trainer (MCT), specializing in Microsoft Azure, Infrastructure as Code with Terraform, FinOps cost optimization, Identity & Access Management with Microsoft Entra ID (IAM), and Microsoft 365 Governance, certified in AZ-305, AZ-104, AZ-700, and AI-102.',
       p1: 'I am a methodical Cloud Infrastructure Architect, Administrator, and Microsoft Certified Trainer (MCT) with a strong focus on Microsoft Azure, Microsoft 365 Administration, Identity Security (Entra ID), and Cloud Governance. My core expertise lies in architectural discovery, infrastructure assessment, and environment administration (the Run and Governance phases of Cloud).',
       p2: 'I specialize in designing and administering secure hybrid and PaaS environments (including Azure App Services, Azure SQL Managed Instance, Virtual Machines, Backup, and Disaster Recovery), mapping complex on-premises and cloud dependencies with PowerShell, implementing <strong>Zero Trust</strong> security principles, and ensuring cloud cost optimization as a <strong>FinOps Certified Practitioner</strong>.',
       p3: 'I have extensive experience managing identity and access controls through Microsoft Entra ID (Enterprise Applications, App Registrations/SSO, PIM, Conditional Access, MFA, and RBAC) alongside Microsoft 365 tenant administration (PowerShell automation, licensing, and Microsoft 365 Copilot readiness), leading infrastructure strategies with high standards of reliability, security, and operational governance.',
