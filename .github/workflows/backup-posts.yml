@@ -1,0 +1,51 @@
+name: Backup Blog Posts to Git (Every 15 Days)
+
+on:
+  schedule:
+    # Runs at 03:00 UTC (00:00 BRT) on the 1st and 15th of every month
+    - cron: '0 3 1,15 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Fetch live posts and update data/blog-db.json
+        run: |
+          python3 - << 'EOF'
+          import json, urllib.request
+
+          with urllib.request.urlopen("https://www.humbertojezus-techblog.com/api/posts", timeout=30) as resp:
+              posts = json.loads(resp.read().decode("utf-8"))
+
+          db_path = "data/blog-db.json"
+          try:
+              with open(db_path, "r", encoding="utf-8") as f:
+                  db = json.load(f)
+          except Exception:
+              db = {}
+
+          db["posts"] = posts
+          with open(db_path, "w", encoding="utf-8") as f:
+              json.dump(db, f, ensure_ascii=False, indent=2)
+              f.write("\n")
+          print(f"Backed up {len(posts)} posts to {db_path}")
+          EOF
+
+      - name: Commit and push if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/blog-db.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: automated biweekly backup of blog posts"
+            git push
+          else
+            echo "No changes to backup."
+          fi
