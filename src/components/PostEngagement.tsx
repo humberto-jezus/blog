@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Heart, MessageSquare, Send, Share2, Check, Edit2, Trash2 } from 'lucide-react';
+import { Heart, MessageSquare, Send, Share2, Check, Edit2, Trash2, X, Copy } from 'lucide-react';
 import { useI18n } from '../contexts/I18nContext';
 
 interface PostComment {
@@ -18,6 +18,7 @@ export const PostEngagement: React.FC<PostEngagementProps> = ({ postId }) => {
   const [likes, setLikes] = useState(0);
   const [hasLiked, setHasLiked] = useState(false);
   const [shared, setShared] = useState(false);
+  const [shareModalOpen, setShareModalOpen] = useState(false);
   const [comments, setComments] = useState<PostComment[]>([]);
   const [myCommentIds, setMyCommentIds] = useState<string[]>([]);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -62,18 +63,9 @@ export const PostEngagement: React.FC<PostEngagementProps> = ({ postId }) => {
     }
   };
 
-  const handleShare = async () => {
-    const url = window.location.href;
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: document.title, url });
-        return;
-      } catch {
-        // fallback to clipboard
-      }
-    }
+  const handleCopyLink = async () => {
     try {
-      await navigator.clipboard.writeText(url);
+      await navigator.clipboard.writeText(window.location.href);
       setShared(true);
       setTimeout(() => setShared(false), 2000);
     } catch {
@@ -159,15 +151,11 @@ export const PostEngagement: React.FC<PostEngagementProps> = ({ postId }) => {
 
           <button
             type="button"
-            onClick={handleShare}
+            onClick={() => setShareModalOpen(true)}
             className="inline-flex items-center gap-2 px-4 py-2 rounded-xl font-bold text-sm bg-white text-[#404040] border border-gray-200 hover:border-[#0067b8] hover:text-[#0067b8] transition-all shadow-xs cursor-pointer"
           >
-            {shared ? <Check className="w-4 h-4 text-emerald-600" /> : <Share2 className="w-4 h-4" />}
-            <span>
-              {shared
-                ? (language === 'en' ? 'Link copied!' : 'Link copiado!')
-                : (language === 'en' ? 'Share' : 'Compartilhar')}
-            </span>
+            <Share2 className="w-4 h-4" />
+            <span>{language === 'en' ? 'Share' : 'Compartilhar'}</span>
           </button>
         </div>
       </div>
@@ -294,6 +282,68 @@ export const PostEngagement: React.FC<PostEngagementProps> = ({ postId }) => {
         <p className="text-sm text-gray-500 italic">
           {language === 'en' ? 'No comments yet. Be the first to comment!' : 'Nenhum comentário ainda. Seja o primeiro a comentar!'}
         </p>
+      )}
+      {shareModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4"
+          onClick={() => setShareModalOpen(false)}
+        >
+          <div
+            className="bg-white rounded-2xl border border-gray-200 shadow-xl max-w-sm w-full p-6"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between mb-4">
+              <h4 className="text-lg font-bold text-[#1a1a1a]">
+                {language === 'en' ? 'Share this article' : 'Compartilhar artigo'}
+              </h4>
+              <button
+                type="button"
+                onClick={() => setShareModalOpen(false)}
+                className="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="grid grid-cols-1 gap-2.5">
+              <a
+                href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(window.location.href)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#0a66c2] hover:bg-[#004182] text-white font-bold text-sm transition-colors"
+              >
+                LinkedIn
+              </a>
+              <a
+                href={`https://wa.me/?text=${encodeURIComponent(`${document.title} ${window.location.href}`)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#25d366] hover:bg-[#1ebe57] text-white font-bold text-sm transition-colors"
+              >
+                WhatsApp
+              </a>
+              <a
+                href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(window.location.href)}&text=${encodeURIComponent(document.title)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#111827] hover:bg-black text-white font-bold text-sm transition-colors"
+              >
+                X (Twitter)
+              </a>
+              <button
+                type="button"
+                onClick={handleCopyLink}
+                className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-[#1a1a1a] font-bold text-sm transition-colors cursor-pointer"
+              >
+                {shared ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
+                <span>
+                  {shared
+                    ? (language === 'en' ? 'Link copied!' : 'Link copiado!')
+                    : (language === 'en' ? 'Copy link' : 'Copiar link')}
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </section>
   );
