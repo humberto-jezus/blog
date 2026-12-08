@@ -143,6 +143,28 @@ export default function Header() {
         </div>
 
         <div className="flex items-center gap-3">
+          <div className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#505050]" role="group" aria-label="Language">
+            <button
+              type="button"
+              onClick={() => setLanguage('pt')}
+              className={`cursor-pointer px-1.5 py-1 rounded transition-colors ${
+                language === 'pt' ? 'text-[#0067b8] font-bold underline underline-offset-4' : 'text-[#505050] hover:text-[#1a1a1a]'
+              }`}
+            >
+              PT
+            </button>
+            <span className="text-gray-300">|</span>
+            <button
+              type="button"
+              onClick={() => setLanguage('en')}
+              className={`cursor-pointer px-1.5 py-1 rounded transition-colors ${
+                language === 'en' ? 'text-[#0067b8] font-bold underline underline-offset-4' : 'text-[#505050] hover:text-[#1a1a1a]'
+              }`}
+            >
+              EN
+            </button>
+          </div>
+
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
