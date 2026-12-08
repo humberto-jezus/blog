@@ -21,14 +21,7 @@ export const I18nProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const setLanguage = (lang: Language) => {
     if (lang === language) return;
-    document.body.style.transition = 'opacity 0.25s ease, filter 0.25s ease';
-    document.body.style.opacity = '0.55';
-    document.body.style.filter = 'blur(2px)';
     setLanguageState(lang);
-    setTimeout(() => {
-      document.body.style.opacity = '1';
-      document.body.style.filter = 'none';
-    }, 280);
   };
 
   useEffect(() => {
