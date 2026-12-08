@@ -123,7 +123,7 @@ export const DEFAULT_ABOUT_CONFIG: AboutPageConfig = {
   community: [
     {
       icon: 'rocket',
-      title: 'Azure Training',
+      title: 'Azure Training Community & MCT (2021–2026)',
       description:
         'Desde 2021, atuo capacitando indivíduos e equipes a dominar tecnologias de nuvem através de mentoria especializada, treinamentos práticos e melhores práticas para soluções escaláveis.',
       highlights: [
