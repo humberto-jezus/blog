@@ -48,9 +48,7 @@ export default function About() {
   });
 
   const mainBodyContent =
-    language === 'en'
-      ? `<p>${t('about.p1')}</p><p>${t('about.p2')}</p><p>${t('about.p3')}</p>`
-      : (customAbout?.content?.trim() || DEFAULT_ABOUT_CONTENT);
+    `<p>${t('about.p1')}</p><p>${t('about.p2')}</p><p>${t('about.p3')}</p>`;
 
   // Localized specialties
   const specialtiesList =
