@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Heart, MessageSquare, Send } from 'lucide-react';
+import { Heart, MessageSquare, Send, Share2, Check, Edit2, Trash2 } from 'lucide-react';
 import { useI18n } from '../contexts/I18nContext';
 
 interface PostComment {
@@ -17,13 +17,23 @@ export const PostEngagement: React.FC<PostEngagementProps> = ({ postId }) => {
   const { language } = useI18n();
   const [likes, setLikes] = useState(0);
   const [hasLiked, setHasLiked] = useState(false);
+  const [shared, setShared] = useState(false);
   const [comments, setComments] = useState<PostComment[]>([]);
+  const [myCommentIds, setMyCommentIds] = useState<string[]>([]);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editingText, setEditingText] = useState('');
   const [author, setAuthor] = useState('');
   const [text, setText] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     setHasLiked(localStorage.getItem(`liked_${postId}`) === '1');
+    try {
+      const savedIds = JSON.parse(localStorage.getItem(`my_comments_${postId}`) || '[]');
+      if (Array.isArray(savedIds)) setMyCommentIds(savedIds);
+    } catch {
+      setMyCommentIds([]);
+    }
     fetch(`/api/posts/${encodeURIComponent(postId)}/engagement`)
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
@@ -35,19 +45,39 @@ export const PostEngagement: React.FC<PostEngagementProps> = ({ postId }) => {
       .catch(() => {});
   }, [postId]);
 
-  const handleLike = async () => {
-    if (hasLiked) return;
-    setHasLiked(true);
-    setLikes((prev) => prev + 1);
-    localStorage.setItem(`liked_${postId}`, '1');
+  const handleToggleLike = async () => {
+    const nextLiked = !hasLiked;
+    setHasLiked(nextLiked);
+    setLikes((prev) => Math.max(0, prev + (nextLiked ? 1 : -1)));
+    localStorage.setItem(`liked_${postId}`, nextLiked ? '1' : '0');
     try {
-      const res = await fetch(`/api/posts/${encodeURIComponent(postId)}/like`, { method: 'POST' });
+      const endpoint = nextLiked ? 'like' : 'unlike';
+      const res = await fetch(`/api/posts/${encodeURIComponent(postId)}/${endpoint}`, { method: 'POST' });
       if (res.ok) {
         const data = await res.json();
         setLikes(data.likes);
       }
     } catch {
       // keep optimistic state
+    }
+  };
+
+  const handleShare = async () => {
+    const url = window.location.href;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: document.title, url });
+        return;
+      } catch {
+        // fallback to clipboard
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      setShared(true);
+      setTimeout(() => setShared(false), 2000);
+    } catch {
+      // ignore
     }
   };
 
@@ -64,10 +94,43 @@ export const PostEngagement: React.FC<PostEngagementProps> = ({ postId }) => {
       if (res.ok) {
         const data = await res.json();
         setComments(data.comments || []);
+        if (data.comment?.id) {
+          const updatedIds = [...myCommentIds, data.comment.id];
+          setMyCommentIds(updatedIds);
+          localStorage.setItem(`my_comments_${postId}`, JSON.stringify(updatedIds));
+        }
         setText('');
       }
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleSaveEdit = async (commentId: string) => {
+    if (!editingText.trim()) return;
+    const res = await fetch(`/api/posts/${encodeURIComponent(postId)}/comments/${encodeURIComponent(commentId)}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: editingText.trim() }),
+    });
+    if (res.ok) {
+      const data = await res.json();
+      setComments(data.comments || []);
+      setEditingId(null);
+      setEditingText('');
+    }
+  };
+
+  const handleDeleteComment = async (commentId: string) => {
+    const res = await fetch(`/api/posts/${encodeURIComponent(postId)}/comments/${encodeURIComponent(commentId)}`, {
+      method: 'DELETE',
+    });
+    if (res.ok) {
+      const data = await res.json();
+      setComments(data.comments || []);
+      const updatedIds = myCommentIds.filter((id) => id !== commentId);
+      setMyCommentIds(updatedIds);
+      localStorage.setItem(`my_comments_${postId}`, JSON.stringify(updatedIds));
     }
   };
 
@@ -79,20 +142,34 @@ export const PostEngagement: React.FC<PostEngagementProps> = ({ postId }) => {
           <span>{language === 'en' ? 'Likes & Comments' : 'Curtidas & Comentários'}</span>
         </h3>
 
-        <button
-          type="button"
-          onClick={handleLike}
-          disabled={hasLiked}
-          className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl font-bold text-sm transition-all cursor-pointer ${
-            hasLiked
-              ? 'bg-red-50 text-red-600 border border-red-200'
-              : 'bg-white text-[#404040] border border-gray-200 hover:border-red-300 hover:text-red-600 shadow-xs'
-          }`}
-        >
-          <Heart className={`w-4 h-4 ${hasLiked ? 'fill-red-600 text-red-600' : ''}`} />
-          <span>{likes}</span>
-          <span>{language === 'en' ? (hasLiked ? 'Liked' : 'Like') : (hasLiked ? 'Curtido' : 'Curtir')}</span>
-        </button>
+        <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={handleToggleLike}
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl font-bold text-sm transition-all cursor-pointer ${
+              hasLiked
+                ? 'bg-red-50 text-red-600 border border-red-200'
+                : 'bg-white text-[#404040] border border-gray-200 hover:border-red-300 hover:text-red-600 shadow-xs'
+            }`}
+          >
+            <Heart className={`w-4 h-4 ${hasLiked ? 'fill-red-600 text-red-600' : ''}`} />
+            <span>{likes}</span>
+            <span>{language === 'en' ? (hasLiked ? 'Liked' : 'Like') : (hasLiked ? 'Curtido' : 'Curtir')}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleShare}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl font-bold text-sm bg-white text-[#404040] border border-gray-200 hover:border-[#0067b8] hover:text-[#0067b8] transition-all shadow-xs cursor-pointer"
+          >
+            {shared ? <Check className="w-4 h-4 text-emerald-600" /> : <Share2 className="w-4 h-4" />}
+            <span>
+              {shared
+                ? (language === 'en' ? 'Link copied!' : 'Link copiado!')
+                : (language === 'en' ? 'Share' : 'Compartilhar')}
+            </span>
+          </button>
+        </div>
       </div>
 
       <form onSubmit={handleSubmit} className="bg-gray-50 rounded-2xl p-6 border border-gray-200 mb-8 space-y-4">
@@ -144,17 +221,74 @@ export const PostEngagement: React.FC<PostEngagementProps> = ({ postId }) => {
 
       {comments.length > 0 ? (
         <div className="space-y-4">
-          {comments.map((c) => (
-            <div key={c.id} className="bg-white rounded-xl p-5 border border-gray-200 shadow-xs">
-              <div className="flex items-center justify-between gap-2 mb-2">
-                <span className="font-bold text-sm text-[#1a1a1a]">{c.author}</span>
-                <span className="text-xs text-gray-400">
-                  {new Date(c.createdAt).toLocaleDateString(language === 'en' ? 'en-US' : 'pt-BR')}
-                </span>
+          {comments.map((c) => {
+            const isMine = myCommentIds.includes(c.id);
+            const isEditing = editingId === c.id;
+            return (
+              <div key={c.id} className="bg-white rounded-xl p-5 border border-gray-200 shadow-xs">
+                <div className="flex items-center justify-between gap-2 mb-2">
+                  <span className="font-bold text-sm text-[#1a1a1a]">{c.author}</span>
+                  <div className="flex items-center gap-3">
+                    <span className="text-xs text-gray-400">
+                      {new Date(c.createdAt).toLocaleDateString(language === 'en' ? 'en-US' : 'pt-BR')}
+                    </span>
+                    {isMine && !isEditing && (
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingId(c.id);
+                            setEditingText(c.text);
+                          }}
+                          title={language === 'en' ? 'Edit' : 'Editar'}
+                          className="p-1 text-gray-400 hover:text-[#0067b8] transition-colors cursor-pointer"
+                        >
+                          <Edit2 className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteComment(c.id)}
+                          title={language === 'en' ? 'Delete' : 'Apagar'}
+                          className="p-1 text-gray-400 hover:text-red-600 transition-colors cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+                {isEditing ? (
+                  <div className="space-y-2 mt-2">
+                    <textarea
+                      rows={3}
+                      maxLength={1000}
+                      value={editingText}
+                      onChange={(e) => setEditingText(e.target.value)}
+                      className="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 text-sm text-[#1a1a1a]"
+                    />
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleSaveEdit(c.id)}
+                        className="px-3 py-1.5 rounded-lg bg-[#0067b8] text-white text-xs font-bold cursor-pointer"
+                      >
+                        {language === 'en' ? 'Save' : 'Salvar'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setEditingId(null)}
+                        className="px-3 py-1.5 rounded-lg bg-gray-100 text-gray-700 text-xs font-bold cursor-pointer"
+                      >
+                        {language === 'en' ? 'Cancel' : 'Cancelar'}
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <p className="text-sm text-[#404040] leading-relaxed whitespace-pre-line">{c.text}</p>
+                )}
               </div>
-              <p className="text-sm text-[#404040] leading-relaxed whitespace-pre-line">{c.text}</p>
-            </div>
-          ))}
+            );
+          })}
         </div>
       ) : (
         <p className="text-sm text-gray-500 italic">

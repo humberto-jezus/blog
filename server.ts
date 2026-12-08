@@ -564,6 +564,14 @@ async function startServer() {
     res.json({ likes: blogDb.likes[id] });
   });
 
+  app.post('/api/posts/:id/unlike', (req, res) => {
+    const id = req.params.id;
+    if (!blogDb.likes) blogDb.likes = {};
+    blogDb.likes[id] = Math.max(0, (blogDb.likes[id] || 0) - 1);
+    saveDb(blogDb);
+    res.json({ likes: blogDb.likes[id] });
+  });
+
   app.post('/api/posts/:id/comments', (req, res) => {
     const id = req.params.id;
     const rawAuthor = String(req.body?.author || '').replace(/<[^>]*>/g, '').trim().slice(0, 80);
@@ -585,13 +593,31 @@ async function startServer() {
     res.status(201).json({ comment, comments: blogDb.comments[id] });
   });
 
-  app.delete('/api/posts/:id/comments/:commentId', requireAdmin, (req, res) => {
+  app.put('/api/posts/:id/comments/:commentId', (req, res) => {
+    const { id, commentId } = req.params;
+    const rawText = String(req.body?.text || '').replace(/<[^>]*>/g, '').trim().slice(0, 1000);
+    if (!rawText) {
+      res.status(400).json({ error: 'Comment text is required.' });
+      return;
+    }
+    const list = blogDb.comments?.[id];
+    const target = list?.find((c) => c.id === commentId);
+    if (!target) {
+      res.status(404).json({ error: 'Comment not found.' });
+      return;
+    }
+    target.text = rawText;
+    saveDb(blogDb);
+    res.json({ comment: target, comments: list });
+  });
+
+  app.delete('/api/posts/:id/comments/:commentId', (req, res) => {
     const { id, commentId } = req.params;
     if (blogDb.comments?.[id]) {
       blogDb.comments[id] = blogDb.comments[id].filter((c) => c.id !== commentId);
       saveDb(blogDb);
     }
-    res.json({ success: true });
+    res.json({ success: true, comments: blogDb.comments?.[id] || [] });
   });
 
   app.get('/api/pages', (_req, res) => {
