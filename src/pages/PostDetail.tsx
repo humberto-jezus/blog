@@ -7,6 +7,7 @@ import { useI18n } from '../contexts/I18nContext';
 import { MOCK_POSTS } from '../utils/mockData';
 import { fetchPostById } from '../utils/api';
 import ArticleContent from '../components/ArticleContent';
+import { PostEngagement } from '../components/PostEngagement';
 import { useSeo } from '../hooks/useSeo';
 
 interface TranslatedFields {
@@ -373,6 +374,8 @@ export default function PostDetail() {
         <div>
           <ArticleContent content={displayedContent} />
         </div>
+
+        <PostEngagement postId={post.id} />
       </div>
     </motion.article>
   );

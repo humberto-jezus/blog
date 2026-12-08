@@ -68,9 +68,18 @@ interface StoredPage {
   updatedAt: string;
 }
 
+interface PostComment {
+  id: string;
+  author: string;
+  text: string;
+  createdAt: string;
+}
+
 interface BlogDatabase {
   posts: StoredPost[];
   pages: Record<string, StoredPage>;
+  likes?: Record<string, number>;
+  comments?: Record<string, PostComment[]>;
 }
 
 const DEFAULT_DB: BlogDatabase = {
@@ -540,6 +549,51 @@ async function startServer() {
   });
 
   // ==================== PAGES API ====================
+  app.get('/api/posts/:id/engagement', (req, res) => {
+    const id = req.params.id;
+    const likes = blogDb.likes?.[id] || 0;
+    const comments = blogDb.comments?.[id] || [];
+    res.json({ likes, comments });
+  });
+
+  app.post('/api/posts/:id/like', (req, res) => {
+    const id = req.params.id;
+    if (!blogDb.likes) blogDb.likes = {};
+    blogDb.likes[id] = (blogDb.likes[id] || 0) + 1;
+    saveDb(blogDb);
+    res.json({ likes: blogDb.likes[id] });
+  });
+
+  app.post('/api/posts/:id/comments', (req, res) => {
+    const id = req.params.id;
+    const rawAuthor = String(req.body?.author || '').replace(/<[^>]*>/g, '').trim().slice(0, 80);
+    const rawText = String(req.body?.text || '').replace(/<[^>]*>/g, '').trim().slice(0, 1000);
+    if (!rawAuthor || !rawText) {
+      res.status(400).json({ error: 'Name and comment are required.' });
+      return;
+    }
+    if (!blogDb.comments) blogDb.comments = {};
+    if (!blogDb.comments[id]) blogDb.comments[id] = [];
+    const comment: PostComment = {
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      author: rawAuthor,
+      text: rawText,
+      createdAt: new Date().toISOString(),
+    };
+    blogDb.comments[id].unshift(comment);
+    saveDb(blogDb);
+    res.status(201).json({ comment, comments: blogDb.comments[id] });
+  });
+
+  app.delete('/api/posts/:id/comments/:commentId', requireAdmin, (req, res) => {
+    const { id, commentId } = req.params;
+    if (blogDb.comments?.[id]) {
+      blogDb.comments[id] = blogDb.comments[id].filter((c) => c.id !== commentId);
+      saveDb(blogDb);
+    }
+    res.json({ success: true });
+  });
+
   app.get('/api/pages', (_req, res) => {
     res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
     const pages = Object.values(blogDb.pages).map((p) => ({
