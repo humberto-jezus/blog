@@ -83,6 +83,11 @@ export default function About() {
       <div className="relative overflow-hidden py-28 sm:py-32 px-4 text-center bg-[#010510]">
         <NetworkBackground />
         <div className="relative z-10 max-w-3xl mx-auto">
+          <img
+            src="/images/humberto-avatar.jpg"
+            alt="Humberto Jezus"
+            className="w-28 h-28 sm:w-32 sm:h-32 rounded-full object-cover border-4 border-white/90 shadow-xl mx-auto mb-6"
+          />
           <motion.h1
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
