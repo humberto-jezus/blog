@@ -150,7 +150,7 @@ export const DEFAULT_ABOUT_CONFIG: AboutPageConfig = {
         'Palestrante no maior evento da comunidade Microsoft no Brasil, compartilhando casos reais de arquitetura, segurança e governança em Microsoft Azure.',
       highlights: [
         'Palestra técnica sobre arquitetura e nuvem Microsoft',
-        'Compartilhamento de experiências reais com a comunidade',
+        'Perfil de Palestrante (MVP Conf 2026): https://www.mvpconf.com.br/conf/br/2026/speakers/71916fcb-d2a2-4d2d-9db9-edbdec3e400d',
       ],
     },
   ],
