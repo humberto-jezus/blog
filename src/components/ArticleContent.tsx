@@ -1,6 +1,7 @@
 import { useState, useMemo } from 'react';
 import ReactMarkdown from 'react-markdown';
 import { Check, Copy, Terminal } from 'lucide-react';
+import { useI18n } from '../contexts/I18nContext';
 
 interface ArticleContentProps {
   content: string;
@@ -34,13 +35,15 @@ const LANGUAGE_LABELS: Record<string, string> = {
   text: 'Código',
 };
 
-function getLanguageLabel(raw?: string | null): string {
-  if (!raw) return 'Código';
+function getLanguageLabel(raw?: string | null, uiLang: 'pt' | 'en' = 'pt'): string {
+  const fallback = uiLang === 'en' ? 'Code' : 'Código';
+  if (!raw) return fallback;
   const cleaned = raw.replace(/^language-/i, '').trim().toLowerCase();
-  return LANGUAGE_LABELS[cleaned] || cleaned.toUpperCase() || 'Código';
+  return LANGUAGE_LABELS[cleaned] || cleaned.toUpperCase() || fallback;
 }
 
 function CodeBlockCard({ code, language }: { code: string; language?: string | null }) {
+  const { language: uiLang } = useI18n();
   const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {
@@ -68,7 +71,7 @@ function CodeBlockCard({ code, language }: { code: string; language?: string | n
       <div className="flex items-center justify-between px-4 py-2.5 bg-[#1e293b] border-b border-[#334155]">
         <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-200 tracking-wide">
           <Terminal className="h-4 w-4 text-sky-400" />
-          <span>{getLanguageLabel(language)}</span>
+          <span>{getLanguageLabel(language, uiLang)}</span>
         </div>
         <button
           type="button"
@@ -82,12 +85,12 @@ function CodeBlockCard({ code, language }: { code: string; language?: string | n
           {copied ? (
             <>
               <Check className="h-3.5 w-3.5" />
-              <span>Copiado!</span>
+              <span>{uiLang === 'en' ? 'Copied!' : 'Copiado!'}</span>
             </>
           ) : (
             <>
               <Copy className="h-3.5 w-3.5" />
-              <span>Copiar</span>
+              <span>{uiLang === 'en' ? 'Copy' : 'Copiar'}</span>
             </>
           )}
         </button>
