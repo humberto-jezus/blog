@@ -8,6 +8,7 @@ import { MOCK_POSTS } from '../utils/mockData';
 import { fetchPostById } from '../utils/api';
 import ArticleContent from '../components/ArticleContent';
 import { PostEngagement } from '../components/PostEngagement';
+import { TableOfContents } from '../components/TableOfContents';
 import { useSeo } from '../hooks/useSeo';
 
 interface TranslatedFields {
@@ -371,7 +372,9 @@ export default function PostDetail() {
       </div>
 
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div>
+        <TableOfContents contentKey={`${post.id}-${displayedContent.length}`} />
+
+        <div id="article-body-content">
           <ArticleContent content={displayedContent} />
         </div>
 
