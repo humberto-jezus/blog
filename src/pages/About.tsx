@@ -86,7 +86,7 @@ export default function About() {
           <img
             src="/images/humberto-avatar.jpg"
             alt="Humberto Jezus"
-            className="w-28 h-28 sm:w-32 sm:h-32 rounded-full object-cover border-4 border-white/90 shadow-xl mx-auto mb-6"
+            className="w-40 h-40 sm:w-48 sm:h-48 rounded-full object-cover border-4 border-white/90 shadow-xl mx-auto mb-6"
           />
           <motion.h1
             initial={{ opacity: 0, y: 20 }}
