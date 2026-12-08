@@ -1175,9 +1175,11 @@ ${JSON.stringify(fields)}`;
           ogType = 'article';
           ogImage = /^https?:\/\//i.test(post.imageUrl)
             ? post.imageUrl
-            : post.imageUrl?.startsWith('data:image/')
-              ? `${baseUrl}/api/posts/${encodeURIComponent(post.id)}/og-image`
-              : '';
+            : post.imageUrl?.startsWith('/')
+              ? `${baseUrl}${post.imageUrl}`
+              : post.imageUrl?.startsWith('data:image/')
+                ? `${baseUrl}/api/posts/${encodeURIComponent(post.id)}/og-image`
+                : '';
           extraJsonLd = {
             '@context': 'https://schema.org',
             '@type': 'BlogPosting',
