@@ -171,6 +171,10 @@ export default function About() {
               const Icon = PAGE_ICON_MAP[block.icon] || PAGE_ICON_MAP.rocket;
               const isAzureTar = block.title.toLowerCase().includes('azure training');
               const isReactor = block.title.toLowerCase().includes('reactor');
+              const isMvpConf = block.title.toLowerCase().includes('mvp conf');
+
+              const blockTitle =
+                language === 'en' && isMvpConf ? 'MVP Conf – Speaker' : block.title;
 
               const blockDesc =
                 language === 'en'
@@ -178,6 +182,8 @@ export default function About() {
                     ? t('about.azureTar1')
                     : isReactor
                     ? t('about.reactor1')
+                    : isMvpConf
+                    ? 'Speaker at the largest Microsoft community event in Brazil, sharing real-world cases on Microsoft Azure architecture, security, and governance.'
                     : block.description
                   : block.description;
 
@@ -186,7 +192,16 @@ export default function About() {
                   ? isAzureTar
                     ? [t('about.azureTar2'), t('about.azureTar3'), t('about.azureTar4')]
                     : isReactor
-                    ? [t('about.reactor2')]
+                    ? [
+                        t('about.reactor2'),
+                        'Event 1: https://developer.microsoft.com/pt-br/reactor/events/17153/',
+                        'Event 2: https://developer.microsoft.com/pt-br/reactor/events/18630/',
+                      ]
+                    : isMvpConf
+                    ? [
+                        'Technical session on Microsoft Azure architecture and cloud governance',
+                        'Speaker Profile (MVP Conf 2026): https://www.mvpconf.com.br/conf/br/2026/speakers/71916fcb-d2a2-4d2d-9db9-edbdec3e400d',
+                      ]
                     : block.highlights
                   : block.highlights;
 
@@ -202,7 +217,7 @@ export default function About() {
                     <div className="p-2.5 bg-blue-50 rounded-lg">
                       <Icon className="h-6 w-6 text-[#0067b8]" />
                     </div>
-                    <h3 className="text-2xl font-bold text-[#1a1a1a]">{block.title}</h3>
+                    <h3 className="text-2xl font-bold text-[#1a1a1a]">{blockTitle}</h3>
                   </div>
                   {blockDesc && (
                     <p className="text-base font-medium text-[#4a4a4a] mb-6 leading-relaxed">
@@ -211,15 +226,29 @@ export default function About() {
                   )}
                   {blockHighlights && blockHighlights.length > 0 && (
                     <ul className="space-y-3">
-                      {blockHighlights.map((item, i) => (
-                        <li
-                          key={i}
-                          className="flex items-start gap-2.5 text-base font-semibold text-[#242424]"
-                        >
-                          <div className="h-2 w-2 rounded-full bg-[#0067b8] shrink-0 mt-2" />
-                          <span>{item}</span>
-                        </li>
-                      ))}
+                      {blockHighlights.map((item, i) => {
+                        const urlMatch = item.match(/^(.*?):\s*(https?:\/\/\S+)$/);
+                        return (
+                          <li
+                            key={i}
+                            className="flex items-start gap-2.5 text-base font-semibold text-[#242424]"
+                          >
+                            <div className="h-2 w-2 rounded-full bg-[#0067b8] shrink-0 mt-2" />
+                            {urlMatch ? (
+                              <a
+                                href={urlMatch[2]}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-[#0067b8] hover:underline"
+                              >
+                                {urlMatch[1]}
+                              </a>
+                            ) : (
+                              <span>{item}</span>
+                            )}
+                          </li>
+                        );
+                      })}
                     </ul>
                   )}
                 </motion.div>
