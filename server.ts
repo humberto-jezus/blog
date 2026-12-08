@@ -94,6 +94,7 @@ const DEFAULT_DB: BlogDatabase = {
       date: '2026-12-06',
       readTime: '10 min de leitura',
       author: 'Humberto Jezus',
+      authorPhotoUrl: '/images/humberto-avatar.jpg',
       authorUid: 'admin-humberto',
       language: 'pt',
       createdAt: '2026-12-06T12:10:00.000Z',
@@ -109,6 +110,7 @@ const DEFAULT_DB: BlogDatabase = {
       date: '2026-12-06',
       readTime: '10 min read',
       author: 'Humberto Jezus',
+      authorPhotoUrl: '/images/humberto-avatar.jpg',
       authorUid: 'admin-humberto',
       language: 'en',
       createdAt: '2026-12-06T12:10:00.000Z',
@@ -222,12 +224,21 @@ function saveDb(db: BlogDatabase): void {
     return;
   }
 
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
+  try {
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+    }
+    const tmpFile = `${DB_FILE}.tmp`;
+    fs.writeFileSync(tmpFile, payload, 'utf8');
+    fs.renameSync(tmpFile, DB_FILE);
+  } catch (err) {
+    console.error('Error writing blog database to DATA_DIR, falling back to /tmp:', err);
+    try {
+      fs.writeFileSync('/tmp/blog-db.json', payload, 'utf8');
+    } catch {
+      // keep in-memory state
+    }
   }
-  const tmpFile = `${DB_FILE}.tmp`;
-  fs.writeFileSync(tmpFile, payload, 'utf8');
-  fs.renameSync(tmpFile, DB_FILE);
 }
 
 let blogDb: BlogDatabase = structuredClone(DEFAULT_DB);
