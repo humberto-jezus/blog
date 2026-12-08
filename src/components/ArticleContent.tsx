@@ -95,7 +95,7 @@ function CodeBlockCard({ code, language }: { code: string; language?: string | n
           )}
         </button>
       </div>
-      <pre className="p-4 sm:p-5 overflow-x-auto text-sm sm:text-[15px] leading-relaxed font-mono text-slate-100 m-0">
+      <pre className="p-4 sm:p-5 overflow-x-auto whitespace-pre-wrap break-words text-sm sm:text-[15px] leading-relaxed font-mono text-slate-100 m-0">
         <code>{code}</code>
       </pre>
     </div>

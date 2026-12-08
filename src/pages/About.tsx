@@ -194,8 +194,8 @@ export default function About() {
                     : isReactor
                     ? [
                         t('about.reactor2'),
-                        'Event 1: https://developer.microsoft.com/pt-br/reactor/events/17153/',
-                        'Event 2: https://developer.microsoft.com/pt-br/reactor/events/18630/',
+                        'Get to know Microsoft Dev Box (Microsoft Reactor): https://developer.microsoft.com/pt-br/reactor/events/17153/',
+                        'Azure Lab Services (Microsoft Reactor): https://developer.microsoft.com/pt-br/reactor/events/18630/',
                       ]
                     : isMvpConf
                     ? [

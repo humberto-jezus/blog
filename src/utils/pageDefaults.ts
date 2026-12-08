@@ -139,8 +139,8 @@ export const DEFAULT_ABOUT_CONFIG: AboutPageConfig = {
         'Participante ativo na comunidade Microsoft Reactor, conectando-se com desenvolvedores, startups e entusiastas de tecnologia.',
       highlights: [
         'Sessões lideradas por especialistas, networking e aprendizado prático em nuvem, IA e tecnologias emergentes',
-        'Evento 1: https://developer.microsoft.com/pt-br/reactor/events/17153/',
-        'Evento 2: https://developer.microsoft.com/pt-br/reactor/events/18630/',
+        'Conheça o Microsoft Dev Box (Microsoft Reactor): https://developer.microsoft.com/pt-br/reactor/events/17153/',
+        'Azure Lab Services (Microsoft Reactor): https://developer.microsoft.com/pt-br/reactor/events/18630/',
       ],
     },
     {
