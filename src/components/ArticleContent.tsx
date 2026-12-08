@@ -175,7 +175,7 @@ export default function ArticleContent({ content, className = '' }: ArticleConte
   if (!isHtmlContent) {
     return (
       <div
-        className={`prose prose-lg md:prose-xl prose-zinc prose-a:text-[#0067b8] hover:prose-a:text-[#005a9e] prose-headings:font-bold prose-headings:text-[#1a1a1a] prose-strong:font-bold prose-p:text-[#242424] prose-p:leading-relaxed prose-img:rounded-xl prose-img:shadow-sm max-w-none ${className}`}
+        className={`prose prose-lg md:prose-xl prose-zinc prose-a:text-[#0067b8] hover:prose-a:text-[#005a9e] prose-headings:font-bold prose-headings:text-[#1a1a1a] prose-strong:font-bold prose-p:text-[#242424] prose-p:leading-relaxed prose-p:text-justify prose-img:rounded-xl prose-img:shadow-sm max-w-none ${className}`}
       >
         <ReactMarkdown
           components={{
@@ -204,7 +204,7 @@ export default function ArticleContent({ content, className = '' }: ArticleConte
 
   return (
     <div
-      className={`prose prose-lg md:prose-xl prose-zinc prose-a:text-[#0067b8] hover:prose-a:text-[#005a9e] prose-headings:font-bold prose-headings:text-[#1a1a1a] prose-strong:font-bold prose-p:text-[#242424] prose-p:leading-relaxed prose-img:rounded-xl prose-img:shadow-sm prose-img:my-6 prose-figcaption:text-center prose-figcaption:text-sm prose-figcaption:font-medium prose-figcaption:text-[#505050] max-w-none ${className}`}
+      className={`prose prose-lg md:prose-xl prose-zinc prose-a:text-[#0067b8] hover:prose-a:text-[#005a9e] prose-headings:font-bold prose-headings:text-[#1a1a1a] prose-strong:font-bold prose-p:text-[#242424] prose-p:leading-relaxed prose-p:text-justify prose-img:rounded-xl prose-img:shadow-sm prose-img:my-6 prose-figcaption:text-center prose-figcaption:text-sm prose-figcaption:font-medium prose-figcaption:text-[#505050] max-w-none ${className}`}
     >
       {segments.map((seg, idx) =>
         seg.type === 'code' ? (

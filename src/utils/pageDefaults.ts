@@ -149,7 +149,7 @@ export const DEFAULT_ABOUT_CONFIG: AboutPageConfig = {
       description:
         'Palestrante no maior evento da comunidade Microsoft no Brasil, compartilhando casos reais de arquitetura, segurança e governança em Microsoft Azure.',
       highlights: [
-        'Palestra técnica sobre arquitetura e nuvem Microsoft',
+        'Estratégias de FinOps e Roteamento de Modelos no Microsoft Foundry: https://www.mvpconf.com.br/conf/br/2026/talks/17787f95-9b92-434a-b363-ae2a4504c7b3',
         'Perfil de Palestrante (MVP Conf 2026): https://www.mvpconf.com.br/conf/br/2026/speakers/71916fcb-d2a2-4d2d-9db9-edbdec3e400d',
       ],
     },

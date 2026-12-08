@@ -197,7 +197,7 @@ export default function About() {
                       ]
                     : isMvpConf
                     ? [
-                        'Technical session on Microsoft Azure architecture and cloud governance',
+                        'FinOps Strategies and Model Routing in Microsoft Foundry: https://www.mvpconf.com.br/conf/br/2026/talks/17787f95-9b92-434a-b363-ae2a4504c7b3',
                         'Speaker Profile (MVP Conf 2026): https://www.mvpconf.com.br/conf/br/2026/speakers/71916fcb-d2a2-4d2d-9db9-edbdec3e400d',
                       ]
                     : block.highlights
