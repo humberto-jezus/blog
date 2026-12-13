@@ -364,7 +364,7 @@ async function startServer() {
     if (!dbReady) {
       return res.status(503).json({ status: 'initializing' });
     }
-    return res.status(200).json({ status: 'ready', storage: storageMode });
+    return res.status(200).json({ status: 'ready', storage: storageMode, dataDir: DATA_DIR, dbExists: fs.existsSync(DB_FILE), lastSaveError });
   });
 
   // ==================== AUTH ROUTES ====================

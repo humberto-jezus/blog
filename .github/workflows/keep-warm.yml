@@ -12,4 +12,4 @@ jobs:
     steps:
       - name: Ping health endpoint
         run: |
-          curl -fsS --max-time 15 https://www.humbertojezus-techblog.com/health || true
+          curl -fsS --max-time 15 https://www.humbertojezus-techblog.com/healthz || true
