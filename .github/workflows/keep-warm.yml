@@ -1,9 +1,9 @@
-name: Keep Blog Warm (Business Hours)
+name: Keep Blog Warm (24/7)
 
 on:
   schedule:
-    # Monday to Friday, 09:00-18:00 BRT (12:00-21:00 UTC), every 10 minutes
-    - cron: '*/10 12-21 * * 1-5'
+    # Every 5 minutes, every day, to prevent ACA cold starts
+    - cron: '*/5 * * * *'
   workflow_dispatch:
 
 jobs:
