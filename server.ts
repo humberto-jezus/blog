@@ -208,6 +208,8 @@ async function initDb(): Promise<BlogDatabase> {
   return loaded;
 }
 
+let lastSaveError: string | null = null;
+
 function saveDb(db: BlogDatabase): void {
   const payload = JSON.stringify(db, null, 2);
   const blobClient = getAzureBlobClient();
@@ -217,8 +219,10 @@ function saveDb(db: BlogDatabase): void {
         await blobClient.upload(payload, Buffer.byteLength(payload, 'utf8'), {
           blobHTTPHeaders: { blobContentType: 'application/json; charset=utf-8' },
         });
+        lastSaveError = null;
       })
       .catch((err) => {
+        lastSaveError = String(err);
         console.error('Error saving blog database to Azure Blob Storage:', err);
       });
     return;
@@ -228,10 +232,10 @@ function saveDb(db: BlogDatabase): void {
     if (!fs.existsSync(DATA_DIR)) {
       fs.mkdirSync(DATA_DIR, { recursive: true });
     }
-    const tmpFile = `${DB_FILE}.tmp`;
-    fs.writeFileSync(tmpFile, payload, 'utf8');
-    fs.renameSync(tmpFile, DB_FILE);
+    fs.writeFileSync(DB_FILE, payload, 'utf8');
+    lastSaveError = null;
   } catch (err) {
+    lastSaveError = String(err);
     console.error('Error writing blog database to DATA_DIR, falling back to /tmp:', err);
     try {
       fs.writeFileSync('/tmp/blog-db.json', payload, 'utf8');
