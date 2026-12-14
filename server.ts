@@ -3,6 +3,7 @@ import type { Request, Response, NextFunction } from 'express';
 import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
+import zlib from 'zlib';
 import { fileURLToPath } from 'url';
 import { DefaultAzureCredential } from '@azure/identity';
 import { BlobServiceClient, BlockBlobClient } from '@azure/storage-blob';
@@ -338,8 +339,29 @@ async function startServer() {
 
   const app = express();
   app.disable('x-powered-by');
-  app.disable('x-powered-by');
   app.set('trust proxy', 1);
+
+  // Lightweight gzip compression for JSON/HTML responses (zero external deps)
+  app.use((req, res, next) => {
+    const acceptEncoding = String(req.headers['accept-encoding'] || '');
+    if (!acceptEncoding.includes('gzip')) {
+      return next();
+    }
+    const originalJson = res.json.bind(res);
+    res.json = ((body: unknown) => {
+      const payload = Buffer.from(JSON.stringify(body), 'utf8');
+      if (payload.length < 1024) {
+        return originalJson(body);
+      }
+      const compressed = zlib.gzipSync(payload);
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      res.setHeader('Content-Encoding', 'gzip');
+      res.setHeader('Vary', 'Accept-Encoding');
+      res.setHeader('Content-Length', String(compressed.length));
+      return res.send(compressed);
+    }) as typeof res.json;
+    next();
+  });
 
   // Hardened HTTP Security Headers
   app.use((_req, res, next) => {
@@ -435,11 +457,15 @@ async function startServer() {
   app.get('/api/posts', (req, res) => {
     res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
     const lang = req.query.language;
+    const summary = req.query.summary === '1';
     let list = [...blogDb.posts];
     if (lang === 'pt' || lang === 'en') {
       list = list.filter((p) => p.language === lang);
     }
     list.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    if (summary) {
+      return res.json(list.map(({ content: _content, ...rest }) => ({ ...rest, content: '' })));
+    }
     return res.json(list);
   });
 

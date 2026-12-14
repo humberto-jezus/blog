@@ -10,8 +10,8 @@ import Footer from './components/Footer';
 import { AuthProvider } from './contexts/AuthContext';
 import { I18nProvider } from './contexts/I18nContext';
 
-const Home = lazy(() => import('./pages/Home'));
-const Articles = lazy(() => import('./pages/Articles'));
+import Home from './pages/Home';
+import Articles from './pages/Articles';
 const PostDetail = lazy(() => import('./pages/PostDetail'));
 const About = lazy(() => import('./pages/About'));
 const Login = lazy(() => import('./pages/Login'));

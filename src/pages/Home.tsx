@@ -7,7 +7,7 @@ import { Link } from 'react-router-dom';
 import { BlogPost, PageContent } from '../types';
 import NetworkBackground from '../components/NetworkBackground';
 import { useI18n } from '../contexts/I18nContext';
-import { fetchPosts, fetchPageById } from '../utils/api';
+import { fetchPosts, fetchPageById, getCachedPosts, getCachedPageById } from '../utils/api';
 import { mergeHomeConfig } from '../utils/pageDefaults';
 import { useSeo } from '../hooks/useSeo';
 
@@ -27,9 +27,13 @@ function selectPostsForLanguage(allPosts: BlogPost[], language: 'pt' | 'en'): Bl
 
 export default function Home() {
   const { t, language } = useI18n();
-  const [featuredPosts, setFeaturedPosts] = useState<BlogPost[]>([]);
-  const [pageContent, setPageContent] = useState<PageContent | null>(null);
-  const [loading, setLoading] = useState(true);
+  const initialCachedPosts = getCachedPosts();
+  const initialCachedHome = getCachedPageById('home');
+  const [featuredPosts, setFeaturedPosts] = useState<BlogPost[]>(() =>
+    initialCachedPosts ? selectPostsForLanguage(initialCachedPosts, language) : []
+  );
+  const [pageContent, setPageContent] = useState<PageContent | null>(() => initialCachedHome ?? null);
+  const [loading, setLoading] = useState(() => !initialCachedPosts);
 
   useSeo({
     title: `${pageContent?.title || 'Humberto Jezus'} – Blog de Microsoft Azure & Cloud`,
@@ -42,8 +46,14 @@ export default function Home() {
   useEffect(() => {
     let active = true;
 
+    const cached = getCachedPosts();
+    if (cached) {
+      setFeaturedPosts(selectPostsForLanguage(cached, language));
+      setLoading(false);
+    }
+
     const loadData = async () => {
-      setLoading(true);
+      if (!cached) setLoading(true);
       try {
         const [allPosts, homePage] = await Promise.all([
           fetchPosts(),

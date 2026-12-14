@@ -4,7 +4,7 @@ import { motion } from 'motion/react';
 import { Search } from 'lucide-react';
 import { BlogPost } from '../types';
 import { useI18n } from '../contexts/I18nContext';
-import { fetchPosts } from '../utils/api';
+import { fetchPosts, getCachedPosts } from '../utils/api';
 import { useSeo } from '../hooks/useSeo';
 
 function selectPostsForLanguage(allPosts: BlogPost[], language: 'pt' | 'en'): BlogPost[] {
@@ -21,8 +21,11 @@ function selectPostsForLanguage(allPosts: BlogPost[], language: 'pt' | 'en'): Bl
 
 export default function Articles() {
   const { t, language } = useI18n();
-  const [posts, setPosts] = useState<BlogPost[]>([]);
-  const [loading, setLoading] = useState(true);
+  const initialCachedPosts = getCachedPosts();
+  const [posts, setPosts] = useState<BlogPost[]>(() =>
+    initialCachedPosts ? selectPostsForLanguage(initialCachedPosts, language) : []
+  );
+  const [loading, setLoading] = useState(() => !initialCachedPosts);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
 
@@ -40,8 +43,15 @@ export default function Articles() {
   useEffect(() => {
     let active = true;
 
+    const cached = getCachedPosts();
+    if (cached) {
+      setPosts(selectPostsForLanguage(cached, language));
+      setSelectedCategory('All');
+      setLoading(false);
+    }
+
     const loadPosts = async () => {
-      setLoading(true);
+      if (!cached) setLoading(true);
       try {
         const allPosts = await fetchPosts();
         if (!active) return;
